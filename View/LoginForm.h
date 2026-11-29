@@ -150,45 +150,6 @@ namespace View {
 		#pragma endregion
 		private: System::Void btn_Ingresar_Click(System::Object^ sender, System::EventArgs^ e) {
 
-			//String^ usuario = tb_Usuario->Text;
-			//String^ contra = tb_Clave->Text;
-
-
-			//// Rol: OPERADOR 
-			//if (usuario == "operador" && contra == "ope123") {
-
-			//	this->Hide();
-
-			//	Operador_Formulario_Form^ FormularioForm = gcnew Operador_Formulario_Form(this);
-			//	FormularioForm->Show();
-
-
-			//}
-			//// Rol: ADMINISTRADOR 
-			//else if (usuario == "admin" && contra == "admin123") {
-
-			//	this->Hide();
-
-			//	Administrador_Interfaz_Principal_Form^ MenuAdminForm = gcnew Administrador_Interfaz_Principal_Form(this);
-			//	MenuAdminForm->Show();
-
-			//}
-			//// Rol: MECANICO /MANTENIMIENTO 
-			//else if (usuario == "mecanico" && contra == "mec123") {
-
-			//	this->Hide();
-
-			//	Mantenimiento_Menu_Form^ MantenimientoMenuForm = gcnew Mantenimiento_Menu_Form(this);
-			//	MantenimientoMenuForm->Show();
-
-			//	
-			//}
-			//else {
-			//	MessageBox::Show("Usuario o contraseña incorrectos.", "Error de Acceso", MessageBoxButtons::OK, MessageBoxIcon::Error);
-			//}
-
-
-
 			// 1. Validación de frontera en la Vista (Evitar viajes innecesarios a SQL Server)
 			String^ usuario = tb_Usuario->Text->Trim();
 			String^ contra = tb_Clave->Text;
@@ -247,14 +208,7 @@ namespace View {
 				MessageBox::Show(ex->Message, "Aviso del Sistema", MessageBoxButtons::OK, MessageBoxIcon::Warning);
 			}
 			
-
-
-
-
 		}
-
-
-		//List<Empleado^>^ lista_usuarios = controlador_Usuarios->ObtenerEmpleados();
 
 };
 }

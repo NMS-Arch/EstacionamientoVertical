@@ -100,9 +100,11 @@ namespace View {
 		void ActualizarGrid() {
 			while (true) {
 				try {
-					Thread::Sleep(3000);
-					delegadoGrid^ grid = gcnew delegadoGrid(this, &Operador_Buscar_Auto_Form::actualizar_grilla);
-					this->Invoke(grid);
+					if (!this->IsDisposed && !this->Disposing && this->IsHandleCreated) {
+						Thread::Sleep(3000);
+						delegadoGrid^ grid = gcnew delegadoGrid(this, &Operador_Buscar_Auto_Form::actualizar_grilla);
+						this->Invoke(grid);
+					}
 				}
 				catch (Exception^ e) {
 					// Manejar la excepción aquí

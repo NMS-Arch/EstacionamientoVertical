@@ -8,7 +8,7 @@ namespace View {
 	using namespace System::Windows::Forms;
 	using namespace System::Data;
 	using namespace System::Drawing;
-
+	using namespace System::Threading;
 	using namespace controllerPrincipal;
 	using namespace modelPrincipal;
 	using namespace System::Collections::Generic;
@@ -18,18 +18,16 @@ namespace View {
 	/// </summary>
 	public ref class Mantenimiento_Registro_Fallas_Form : public System::Windows::Forms::Form
 	{
-
+	public:
+		Thread^ hiloActualizarGrid;
+		delegate void delegadoGrid();
 	private:
 		Form^ MantenimientoMenuForm;
 		Mantenimiento^ mantenimiento_informacion;
 
-
 		controller^ controller_GUI;
-
 		//ControlEspacios^ controlEspacios;
 		ControlFallas^ controlFallas;
-
-
 
 	private: System::Windows::Forms::DataGridViewTextBoxColumn^ Colum_ID_Falla;
 	private: System::Windows::Forms::DataGridViewTextBoxColumn^ Colum_Afectado;
@@ -73,7 +71,24 @@ namespace View {
 
 			controller_GUI = controller_GUI_entrada;
 			controlFallas = controlFallas_entrada;
-			//
+			
+			hiloActualizarGrid = gcnew Thread(gcnew ThreadStart(this, &Mantenimiento_Registro_Fallas_Form::ActualizarGrid));
+			hiloActualizarGrid->Start();
+		}
+
+		void ActualizarGrid() {
+			while (true) {
+				try {
+					if (!this->IsDisposed && !this->Disposing && this->IsHandleCreated) {
+						Thread::Sleep(3000);
+						delegadoGrid^ grid = gcnew delegadoGrid(this, &Mantenimiento_Registro_Fallas_Form::actualizar);
+						this->Invoke(grid);
+					}
+				}
+				catch (Exception^ e) {
+					Console::WriteLine("Error en el hilo de actualización del grid: " + e->Message);
+				}
+			}
 		}
 
 	protected:
@@ -672,6 +687,7 @@ namespace View {
 
 		}
 #pragma endregion
+
 	private: System::Void btn_Regresar_Menu_Mantenimiento_Click(System::Object^ sender, System::EventArgs^ e) {
 
 		this->Hide();
@@ -708,7 +724,6 @@ namespace View {
 			return;
 		}
 
-
 		Falla^ new_falla = gcnew Falla();
 
 		new_falla->espacioAfectado = (cb_Afectado->SelectedIndex == 0) ? 11 : cb_Afectado->SelectedIndex;
@@ -736,9 +751,7 @@ namespace View {
 
 		actualizar();
 
-
 	}
-
 
 	private: void actualizar() {
 
@@ -778,13 +791,10 @@ namespace View {
 
 			fila->Cells["Colum_Estado"]->Value = falla->estado;
 
-			Console::Write("Se actualizo cuando se agrego");
+			//Console::Write("Se actualizo cuando se agrego");
 		}
 
-
-
-	}	/*private: System::Void cb_Estado_SelectedIndexChanged(System::Object^ sender, System::EventArgs^ e) {
-		}*/
+	}	
 
 
 	private: void ocultar_Hora_Fecha() {

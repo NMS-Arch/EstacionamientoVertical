@@ -64,9 +64,11 @@ namespace View {
 		void ActualizarPbox() {
 			while (true) {
 				try {
-					Thread::Sleep(3000);
-					delegadoPbox^ Pbox = gcnew delegadoPbox(this, &Mantenimiento_Menu_Form::actualizarUI);
-					this->Invoke(Pbox);
+					if (!this->IsDisposed && !this->Disposing && this->IsHandleCreated) {
+						Thread::Sleep(3000);
+						delegadoPbox^ Pbox = gcnew delegadoPbox(this, &Mantenimiento_Menu_Form::actualizarUI);
+						this->Invoke(Pbox);
+					}
 				}
 				catch (Exception^ e) {
 					// Manejar la excepción aquí

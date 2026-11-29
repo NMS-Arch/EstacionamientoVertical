@@ -8,8 +8,7 @@ namespace View {
 	using namespace System::Windows::Forms;
 	using namespace System::Data;
 	using namespace System::Drawing;
-
-
+	using namespace System::Threading;
 	using namespace controllerPrincipal;
 	using namespace modelPrincipal;
 	using namespace System::Collections::Generic;
@@ -18,6 +17,11 @@ namespace View {
 	/// </summary>
 	public ref class Administracion_Reporte_Finanzas_Form : public System::Windows::Forms::Form
 	{
+	public:
+		Thread^ hiloActualizarGrid;
+		delegate void delegadoGrid();
+		Thread^ hiloActualizarPbox;
+		delegate void delegadoPbox();
 	private:
 		Form^ MenuAdminForm;
 		Administrador^ administrador_informacion;
@@ -64,7 +68,41 @@ namespace View {
 
 			registrosFinancieros = controladorFinanzas->ObtenerRegistrosFin();
 
-			//
+			hiloActualizarGrid = gcnew Thread(gcnew ThreadStart(this, &Administracion_Reporte_Finanzas_Form::ActualizarGrid));
+			hiloActualizarGrid->Start();
+			hiloActualizarPbox = gcnew Thread(gcnew ThreadStart(this, &Administracion_Reporte_Finanzas_Form::ActualizarPbox));
+			hiloActualizarPbox->Start();
+		}
+
+		void ActualizarGrid() {
+			while (true) {
+				try {
+					if (!this->IsDisposed && !this->Disposing && this->IsHandleCreated) {
+						Thread::Sleep(2000);
+						delegadoGrid^ grid = gcnew delegadoGrid(this, &Administracion_Reporte_Finanzas_Form::aplicarFiltro);
+						this->Invoke(grid);
+					}
+				}
+				catch (Exception^ e) {
+					Console::WriteLine("Error en el hilo de actualización del grid: " + e->Message);
+				}
+			}
+		}
+
+		void ActualizarPbox() {
+			while (true) {
+				try {
+					if (!this->IsDisposed && !this->Disposing && this->IsHandleCreated) {
+						Thread::Sleep(2000);
+						delegadoPbox^ Pbox = gcnew delegadoPbox(this, &Administracion_Reporte_Finanzas_Form::actualizar);
+						this->Invoke(Pbox);
+					}
+				}
+				catch (Exception^ e) {
+					// Manejar la excepción aquí
+					Console::WriteLine("Excepción capturada en ActualizarPbox: " + e->Message);
+				}
+			}
 		}
 
 	protected:
@@ -83,7 +121,7 @@ namespace View {
 
 	protected:
 	private: System::Windows::Forms::Label^ label1;
-	private: System::Windows::Forms::Button^ tb_Aplicar_Filtro;
+
 	private: System::Windows::Forms::DataGridView^ dataGridView1;
 	private: System::Windows::Forms::Label^ label2;
 	private: System::Windows::Forms::NumericUpDown^ numeric_Ganancias_En_Tiempo;
@@ -104,7 +142,6 @@ namespace View {
 		{
 			this->cb_Filtro = (gcnew System::Windows::Forms::ComboBox());
 			this->label1 = (gcnew System::Windows::Forms::Label());
-			this->tb_Aplicar_Filtro = (gcnew System::Windows::Forms::Button());
 			this->dataGridView1 = (gcnew System::Windows::Forms::DataGridView());
 			this->Colum_ID = (gcnew System::Windows::Forms::DataGridViewTextBoxColumn());
 			this->Colum_Monto_Total = (gcnew System::Windows::Forms::DataGridViewTextBoxColumn());
@@ -137,7 +174,7 @@ namespace View {
 			this->cb_Filtro->FormattingEnabled = true;
 			this->cb_Filtro->Items->AddRange(gcnew cli::array< System::Object^  >(5) { L"Hoy", L"Ayer", L"Esta Semana", L"Este Mes", L"Todo" });
 			this->cb_Filtro->Location = System::Drawing::Point(110, 57);
-			this->cb_Filtro->Margin = System::Windows::Forms::Padding(2, 2, 2, 2);
+			this->cb_Filtro->Margin = System::Windows::Forms::Padding(2);
 			this->cb_Filtro->Name = L"cb_Filtro";
 			this->cb_Filtro->Size = System::Drawing::Size(92, 21);
 			this->cb_Filtro->TabIndex = 0;
@@ -152,17 +189,6 @@ namespace View {
 			this->label1->TabIndex = 1;
 			this->label1->Text = L"Filtrar por ";
 			// 
-			// tb_Aplicar_Filtro
-			// 
-			this->tb_Aplicar_Filtro->Location = System::Drawing::Point(236, 50);
-			this->tb_Aplicar_Filtro->Margin = System::Windows::Forms::Padding(2, 2, 2, 2);
-			this->tb_Aplicar_Filtro->Name = L"tb_Aplicar_Filtro";
-			this->tb_Aplicar_Filtro->Size = System::Drawing::Size(104, 31);
-			this->tb_Aplicar_Filtro->TabIndex = 2;
-			this->tb_Aplicar_Filtro->Text = L"Aplicar Filtro";
-			this->tb_Aplicar_Filtro->UseVisualStyleBackColor = true;
-			this->tb_Aplicar_Filtro->Click += gcnew System::EventHandler(this, &Administracion_Reporte_Finanzas_Form::tb_Aplicar_Filtro_Click);
-			// 
 			// dataGridView1
 			// 
 			this->dataGridView1->ColumnHeadersHeightSizeMode = System::Windows::Forms::DataGridViewColumnHeadersHeightSizeMode::AutoSize;
@@ -173,7 +199,7 @@ namespace View {
 					this->Colum_Hora_Salida, this->Colum_ID_Operario, this->Colum_Nombre_Ope
 			});
 			this->dataGridView1->Location = System::Drawing::Point(18, 194);
-			this->dataGridView1->Margin = System::Windows::Forms::Padding(2, 2, 2, 2);
+			this->dataGridView1->Margin = System::Windows::Forms::Padding(2);
 			this->dataGridView1->Name = L"dataGridView1";
 			this->dataGridView1->RowHeadersWidth = 51;
 			this->dataGridView1->RowTemplate->Height = 24;
@@ -306,7 +332,7 @@ namespace View {
 			// 
 			this->numeric_Ganancias_En_Tiempo->DecimalPlaces = 2;
 			this->numeric_Ganancias_En_Tiempo->Location = System::Drawing::Point(236, 439);
-			this->numeric_Ganancias_En_Tiempo->Margin = System::Windows::Forms::Padding(2, 2, 2, 2);
+			this->numeric_Ganancias_En_Tiempo->Margin = System::Windows::Forms::Padding(2);
 			this->numeric_Ganancias_En_Tiempo->Maximum = System::Decimal(gcnew cli::array< System::Int32 >(4) { 9999, 0, 0, 0 });
 			this->numeric_Ganancias_En_Tiempo->Name = L"numeric_Ganancias_En_Tiempo";
 			this->numeric_Ganancias_En_Tiempo->Size = System::Drawing::Size(153, 20);
@@ -315,7 +341,7 @@ namespace View {
 			// btn_Regresar_Menu_Administracion
 			// 
 			this->btn_Regresar_Menu_Administracion->Location = System::Drawing::Point(1057, 32);
-			this->btn_Regresar_Menu_Administracion->Margin = System::Windows::Forms::Padding(2, 2, 2, 2);
+			this->btn_Regresar_Menu_Administracion->Margin = System::Windows::Forms::Padding(2);
 			this->btn_Regresar_Menu_Administracion->Name = L"btn_Regresar_Menu_Administracion";
 			this->btn_Regresar_Menu_Administracion->Size = System::Drawing::Size(127, 49);
 			this->btn_Regresar_Menu_Administracion->TabIndex = 6;
@@ -342,10 +368,9 @@ namespace View {
 			this->Controls->Add(this->numeric_Ganancias_En_Tiempo);
 			this->Controls->Add(this->label2);
 			this->Controls->Add(this->dataGridView1);
-			this->Controls->Add(this->tb_Aplicar_Filtro);
 			this->Controls->Add(this->label1);
 			this->Controls->Add(this->cb_Filtro);
-			this->Margin = System::Windows::Forms::Padding(2, 2, 2, 2);
+			this->Margin = System::Windows::Forms::Padding(2);
 			this->Name = L"Administracion_Reporte_Finanzas_Form";
 			this->Text = L"Administracion_Reporte_Finanzas_Form";
 			this->Load += gcnew System::EventHandler(this, &Administracion_Reporte_Finanzas_Form::Administracion_Reporte_Finanzas_Form_Load);
@@ -408,12 +433,11 @@ namespace View {
 
 		}
 
+		private: void actualizar() {
+			pictureBox1->Invalidate();
+		}
 
-		
-
-		private: System::Void tb_Aplicar_Filtro_Click(System::Object^ sender, System::EventArgs^ e) {
-
-			
+		private: void aplicarFiltro() {
 			int seleccionado = cb_Filtro->SelectedIndex; String^ periodo;
 
 			if (seleccionado == 0) {
@@ -436,7 +460,7 @@ namespace View {
 				seAplicoFiltro = false;
 			}
 
-			if (seAplicoFiltro==true) {
+			if (seAplicoFiltro == true) {
 				registrosFinancieros = controladorFinanzas->filtrarRegistrosPorPeriodo(periodo);
 			}
 			else {
@@ -444,6 +468,11 @@ namespace View {
 			}
 			pictureBox1->Invalidate();
 			actualizar_segun_filtro();
+		}
+
+		private: System::Void tb_Aplicar_Filtro_Click(System::Object^ sender, System::EventArgs^ e) {
+
+			aplicarFiltro();
 			
 		}
 
@@ -507,30 +536,6 @@ namespace View {
 				g->FillRectangle(Brushes::LightBlue, x - 7, y, 14, (int)((alto * .8) - y));
 			}
 
-			/*Console::WriteLine("1: {0}", ingresosPorHora[0]);
-			Console::WriteLine("2: {0}", ingresosPorHora[1]);
-			Console::WriteLine("3: {0}", ingresosPorHora[2]);
-			Console::WriteLine("4: {0}", ingresosPorHora[3]);
-			Console::WriteLine("5: {0}", ingresosPorHora[4]);
-			Console::WriteLine("6: {0}", ingresosPorHora[5]);
-			Console::WriteLine("7: {0}", ingresosPorHora[6]);
-			Console::WriteLine("8: {0}", ingresosPorHora[7]);
-			Console::WriteLine("9: {0}", ingresosPorHora[8]);
-			Console::WriteLine("10: {0}", ingresosPorHora[9]);
-			Console::WriteLine("11: {0}", ingresosPorHora[10]);
-			Console::WriteLine("12: {0}", ingresosPorHora[11]);
-			Console::WriteLine("13: {0}", ingresosPorHora[12]);
-			Console::WriteLine("14: {0}", ingresosPorHora[13]);
-			Console::WriteLine("15: {0}", ingresosPorHora[14]);
-			Console::WriteLine("16: {0}", ingresosPorHora[15]);
-			Console::WriteLine("17: {0}", ingresosPorHora[16]);
-			Console::WriteLine("18: {0}", ingresosPorHora[17]);
-			Console::WriteLine("19: {0}", ingresosPorHora[18]);
-			Console::WriteLine("20: {0}", ingresosPorHora[19]);
-			Console::WriteLine("21: {0}", ingresosPorHora[20]);
-			Console::WriteLine("22: {0}", ingresosPorHora[21]);
-			Console::WriteLine("23: {0}", ingresosPorHora[22]);
-			Console::WriteLine("24: {0}", ingresosPorHora[23]);*/
 		}
 };
 }

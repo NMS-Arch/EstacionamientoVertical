@@ -119,9 +119,16 @@ namespace View {
 
 		void ActualizarGrid() {
 			while (true) {
-				Thread::Sleep(3000);
-				delegadoGrid^ grid = gcnew delegadoGrid(this, &Operador_Formulario_Form::actualizar);
-				this->Invoke(grid);
+				try {
+					if (!this->IsDisposed && !this->Disposing && this->IsHandleCreated) {
+						Thread::Sleep(3000);
+						delegadoGrid^ grid = gcnew delegadoGrid(this, &Operador_Formulario_Form::actualizar);
+						this->Invoke(grid);
+					}
+				}
+				catch (Exception^ e) {
+					Console::WriteLine("Error en el hilo de actualización del grid: " + e->Message);
+				}
 			}
 		}
 

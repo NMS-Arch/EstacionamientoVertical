@@ -2,8 +2,22 @@
 
 namespace View
 {
+    using namespace System;
+    using namespace System::ComponentModel;
+    using namespace System::Collections;
+    using namespace System::Windows::Forms;
+    using namespace System::Data;
+    using namespace System::Drawing;
+    using namespace System::Threading;
+    using namespace controllerPrincipal;
+    using namespace modelPrincipal;
+    using namespace System::Collections::Generic;
+
     public ref class Mantenimiento_Estadisticas_Fallas_Form : public System::Windows::Forms::Form
     {
+    public:
+        Thread^ hiloActualizarPbox;
+        delegate void delegadoPbox();
     private:
         System::Windows::Forms::Form^ menuMantenimiento;
 
@@ -11,7 +25,7 @@ namespace View
         System::Windows::Forms::Label^ labelFecha;
         System::Windows::Forms::Label^ labelTotal;
         System::Windows::Forms::DateTimePicker^ dateTimePickerFecha;
-        System::Windows::Forms::Button^ btnActualizar;
+
         System::Windows::Forms::Button^ btnRegresar;
         System::Windows::Forms::PictureBox^ pictureBoxGrafica;
 
@@ -31,6 +45,27 @@ namespace View
                 this, &Mantenimiento_Estadisticas_Fallas_Form::Mantenimiento_Estadisticas_Fallas_Form_Load);
             this->VisibleChanged += gcnew System::EventHandler(
                 this, &Mantenimiento_Estadisticas_Fallas_Form::Mantenimiento_Estadisticas_Fallas_Form_VisibleChanged);
+
+            hiloActualizarPbox = gcnew Thread(gcnew ThreadStart(this, &Mantenimiento_Estadisticas_Fallas_Form::ActualizarPbox));
+            hiloActualizarPbox->Start();
+        }
+
+        // Hay una excepcion constantemente, pero aun asi se actualiza correctamente, no entiendo porque, no paso con ningun otro
+        // Funciona pero es fragil
+        void ActualizarPbox() {
+            while (true) {
+                try {
+                    if (!this->IsDisposed && !this->Disposing && this->IsHandleCreated) {
+                        Thread::Sleep(2000);
+                        delegadoPbox^ Pbox = gcnew delegadoPbox(this, &Mantenimiento_Estadisticas_Fallas_Form::cargarFallasDesdeBD);
+                        this->Invoke(Pbox);
+                    }
+                }
+                catch (Exception^ e) {
+                    // Manejar la excepción aquí
+                    Console::WriteLine("Excepción capturada en ActualizarPbox: " + e->Message);
+                }
+            }
         }
 
     protected:
@@ -41,94 +76,93 @@ namespace View
     private:
         void InitializeComponent(void)
         {
-            this->labelTitulo = gcnew System::Windows::Forms::Label();
-            this->labelFecha = gcnew System::Windows::Forms::Label();
-            this->labelTotal = gcnew System::Windows::Forms::Label();
-            this->dateTimePickerFecha = gcnew System::Windows::Forms::DateTimePicker();
-            this->btnActualizar = gcnew System::Windows::Forms::Button();
-            this->btnRegresar = gcnew System::Windows::Forms::Button();
-            this->pictureBoxGrafica = gcnew System::Windows::Forms::PictureBox();
-
+            this->labelTitulo = (gcnew System::Windows::Forms::Label());
+            this->labelFecha = (gcnew System::Windows::Forms::Label());
+            this->labelTotal = (gcnew System::Windows::Forms::Label());
+            this->dateTimePickerFecha = (gcnew System::Windows::Forms::DateTimePicker());
+            this->btnRegresar = (gcnew System::Windows::Forms::Button());
+            this->pictureBoxGrafica = (gcnew System::Windows::Forms::PictureBox());
+            (cli::safe_cast<System::ComponentModel::ISupportInitialize^>(this->pictureBoxGrafica))->BeginInit();
             this->SuspendLayout();
-
-            // Titulo del formulario
+            // 
+            // labelTitulo
+            // 
             this->labelTitulo->AutoSize = true;
-            this->labelTitulo->Font = gcnew System::Drawing::Font(
-                L"Microsoft Sans Serif", 16.0f, System::Drawing::FontStyle::Bold);
+            this->labelTitulo->Font = (gcnew System::Drawing::Font(L"Microsoft Sans Serif", 16, System::Drawing::FontStyle::Bold));
             this->labelTitulo->Location = System::Drawing::Point(30, 22);
             this->labelTitulo->Name = L"labelTitulo";
-            this->labelTitulo->Size = System::Drawing::Size(390, 26);
+            this->labelTitulo->Size = System::Drawing::Size(317, 26);
+            this->labelTitulo->TabIndex = 6;
             this->labelTitulo->Text = L"ESTADISTICAS DE FALLAS";
-
-            // Selector de fecha
+            // 
+            // labelFecha
+            // 
             this->labelFecha->AutoSize = true;
             this->labelFecha->Location = System::Drawing::Point(35, 78);
             this->labelFecha->Name = L"labelFecha";
-            this->labelFecha->Size = System::Drawing::Size(94, 13);
+            this->labelFecha->Size = System::Drawing::Size(96, 13);
+            this->labelFecha->TabIndex = 5;
             this->labelFecha->Text = L"Seleccionar fecha:";
-
+            // 
+            // labelTotal
+            // 
+            this->labelTotal->AutoSize = true;
+            this->labelTotal->Font = (gcnew System::Drawing::Font(L"Microsoft Sans Serif", 9, System::Drawing::FontStyle::Bold));
+            this->labelTotal->Location = System::Drawing::Point(445, 77);
+            this->labelTotal->Name = L"labelTotal";
+            this->labelTotal->Size = System::Drawing::Size(114, 15);
+            this->labelTotal->TabIndex = 2;
+            this->labelTotal->Text = L"Total de fallas: 0";
+            // 
+            // dateTimePickerFecha
+            // 
             this->dateTimePickerFecha->Format = System::Windows::Forms::DateTimePickerFormat::Short;
             this->dateTimePickerFecha->Location = System::Drawing::Point(140, 73);
             this->dateTimePickerFecha->Name = L"dateTimePickerFecha";
             this->dateTimePickerFecha->Size = System::Drawing::Size(125, 20);
-            this->dateTimePickerFecha->Value = System::DateTime::Now;
-            this->dateTimePickerFecha->ValueChanged += gcnew System::EventHandler(
-                this, &Mantenimiento_Estadisticas_Fallas_Form::dateTimePickerFecha_ValueChanged);
-
-            // Boton para volver a consultar SQL
-            this->btnActualizar->Location = System::Drawing::Point(285, 69);
-            this->btnActualizar->Name = L"btnActualizar";
-            this->btnActualizar->Size = System::Drawing::Size(125, 28);
-            this->btnActualizar->Text = L"Actualizar datos";
-            this->btnActualizar->UseVisualStyleBackColor = true;
-            this->btnActualizar->Click += gcnew System::EventHandler(
-                this, &Mantenimiento_Estadisticas_Fallas_Form::btnActualizar_Click);
-
-            // Total de fallas del dia
-            this->labelTotal->AutoSize = true;
-            this->labelTotal->Font = gcnew System::Drawing::Font(
-                L"Microsoft Sans Serif", 9.0f, System::Drawing::FontStyle::Bold);
-            this->labelTotal->Location = System::Drawing::Point(445, 77);
-            this->labelTotal->Name = L"labelTotal";
-            this->labelTotal->Size = System::Drawing::Size(150, 15);
-            this->labelTotal->Text = L"Total de fallas: 0";
-
-            // Boton regresar al menu
+            this->dateTimePickerFecha->TabIndex = 4;
+            this->dateTimePickerFecha->Value = System::DateTime(2026, 11, 29, 10, 17, 7, 862);
+            this->dateTimePickerFecha->ValueChanged += gcnew System::EventHandler(this, &Mantenimiento_Estadisticas_Fallas_Form::dateTimePickerFecha_ValueChanged);
+            // 
+            // btnRegresar
+            // 
             this->btnRegresar->Location = System::Drawing::Point(735, 25);
             this->btnRegresar->Name = L"btnRegresar";
             this->btnRegresar->Size = System::Drawing::Size(150, 32);
+            this->btnRegresar->TabIndex = 1;
             this->btnRegresar->Text = L"Regresar al menu";
             this->btnRegresar->UseVisualStyleBackColor = true;
-            this->btnRegresar->Click += gcnew System::EventHandler(
-                this, &Mantenimiento_Estadisticas_Fallas_Form::btnRegresar_Click);
-
-            // Area donde se dibuja el grafico de barras
+            this->btnRegresar->Click += gcnew System::EventHandler(this, &Mantenimiento_Estadisticas_Fallas_Form::btnRegresar_Click);
+            // 
+            // pictureBoxGrafica
+            // 
             this->pictureBoxGrafica->BackColor = System::Drawing::Color::White;
             this->pictureBoxGrafica->BorderStyle = System::Windows::Forms::BorderStyle::FixedSingle;
             this->pictureBoxGrafica->Location = System::Drawing::Point(30, 120);
             this->pictureBoxGrafica->Name = L"pictureBoxGrafica";
             this->pictureBoxGrafica->Size = System::Drawing::Size(855, 405);
+            this->pictureBoxGrafica->TabIndex = 0;
             this->pictureBoxGrafica->TabStop = false;
-            this->pictureBoxGrafica->Paint += gcnew System::Windows::Forms::PaintEventHandler(
-                this, &Mantenimiento_Estadisticas_Fallas_Form::pictureBoxGrafica_Paint);
-
-            // Configuracion general
-            this->AutoScaleDimensions = System::Drawing::SizeF(6.0f, 13.0f);
+            this->pictureBoxGrafica->Paint += gcnew System::Windows::Forms::PaintEventHandler(this, &Mantenimiento_Estadisticas_Fallas_Form::pictureBoxGrafica_Paint);
+            // 
+            // Mantenimiento_Estadisticas_Fallas_Form
+            // 
+            this->AutoScaleDimensions = System::Drawing::SizeF(6, 13);
             this->AutoScaleMode = System::Windows::Forms::AutoScaleMode::Font;
             this->ClientSize = System::Drawing::Size(915, 550);
             this->Controls->Add(this->pictureBoxGrafica);
             this->Controls->Add(this->btnRegresar);
             this->Controls->Add(this->labelTotal);
-            this->Controls->Add(this->btnActualizar);
             this->Controls->Add(this->dateTimePickerFecha);
             this->Controls->Add(this->labelFecha);
             this->Controls->Add(this->labelTitulo);
             this->Name = L"Mantenimiento_Estadisticas_Fallas_Form";
             this->StartPosition = System::Windows::Forms::FormStartPosition::CenterScreen;
             this->Text = L"Estadisticas de fallas por espacio";
-
+            (cli::safe_cast<System::ComponentModel::ISupportInitialize^>(this->pictureBoxGrafica))->EndInit();
             this->ResumeLayout(false);
             this->PerformLayout();
+
         }
 
         void cargarFallasDesdeBD()

@@ -8,7 +8,7 @@ namespace View {
 	using namespace System::Windows::Forms;
 	using namespace System::Data;
 	using namespace System::Drawing;
-
+	using namespace System::Threading;
 	using namespace controllerPrincipal;
 	using namespace modelPrincipal;
 	using namespace System::Collections::Generic;
@@ -19,6 +19,9 @@ namespace View {
 	/// </summary>
 	public ref class Administracion_Gestion_Usuarios_Form : public System::Windows::Forms::Form
 	{
+	public:
+		Thread^ hiloActualizarGrid;
+		delegate void delegadoGrid();
 	private:
 		Form^ MenuAdminForm;
 		bool seAplicoFiltro;
@@ -65,6 +68,24 @@ namespace View {
 			id_consultado = -1;
 			//
 			seAplicoFiltro = false;
+
+			hiloActualizarGrid = gcnew Thread(gcnew ThreadStart(this, &Administracion_Gestion_Usuarios_Form::ActualizarGrid));
+			hiloActualizarGrid->Start();
+		}
+
+		void ActualizarGrid() {
+			while (true) {
+				try {
+					if (!this->IsDisposed && !this->Disposing && this->IsHandleCreated) {
+						Thread::Sleep(3000);
+						delegadoGrid^ grid = gcnew delegadoGrid(this, &Administracion_Gestion_Usuarios_Form::aplicarFiltro);
+						this->Invoke(grid);
+					}
+				}
+				catch (Exception^ e) {
+					Console::WriteLine("Error en el hilo de actualización del grid: " + e->Message);
+				}
+			}
 		}
 
 	protected:
@@ -1205,12 +1226,11 @@ namespace View {
 			}
 		}
 
-		private: System::Void btn_Aplicar_Filtro_Click(System::Object^ sender, System::EventArgs^ e) {
-
+		private: void aplicarFiltro() {
 			int seleccionado = comboBox1->SelectedIndex; String^ periodo;
 			List<Usuario^>^ listaFiltrada = gcnew List<Usuario^>();
 			List<Usuario^>^ todos = controladorUsuarios->ObtenerTodos();
-			
+
 			if (seleccionado == 0) {
 				periodo = "Todos";
 				seAplicoFiltro = true;
@@ -1232,7 +1252,7 @@ namespace View {
 
 					Empleado^ empleado = dynamic_cast<Empleado^>(usuario);
 
-					if (empleado == nullptr) continue; 
+					if (empleado == nullptr) continue;
 
 					String^ rolTexto = "";
 					if (dynamic_cast<Operador^>(empleado) != nullptr) {
@@ -1251,6 +1271,11 @@ namespace View {
 				listaFiltrada = todos;
 			}
 			actualizar(listaFiltrada);
+		}
+
+		private: System::Void btn_Aplicar_Filtro_Click(System::Object^ sender, System::EventArgs^ e) {
+
+			aplicarFiltro();
 
 		}
 };

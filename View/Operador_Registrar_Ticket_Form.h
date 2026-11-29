@@ -80,37 +80,20 @@ namespace View {
 	private: System::Windows::Forms::Label^ label2;
 	private: System::Windows::Forms::Label^ label3;
 	private: System::Windows::Forms::Label^ label4;
-
-
-
 	private: System::Windows::Forms::TextBox^ tb_Placa;
 	private: System::Windows::Forms::TextBox^ tb_Modelo;
-
-
-
-
-
 	private: System::Windows::Forms::Label^ label6;
 	private: System::Windows::Forms::Label^ label7;
 	private: System::Windows::Forms::Label^ label8;
 	private: System::Windows::Forms::TextBox^ tb_DNI;
 	private: System::Windows::Forms::Button^ btn_Generar_Codigo_Barras;
-
-
 	private: System::Windows::Forms::Label^ label9;
 	private: System::Windows::Forms::TextBox^ tb_Codigo_Generado;
-
 	private: System::Windows::Forms::Button^ btn_Imprimir_y_Registrar_ID_Ticket;
-
-
-
-
 	private: System::Windows::Forms::Label^ label10;
 	private: System::Windows::Forms::Button^ btn_Regresar_Formulario;
 	private: System::Windows::Forms::Label^ label11;
 	private: System::Windows::Forms::NumericUpDown^ numeric_Peso_Vehiculo;
-
-	protected:
 
 	private:
 		/// <summary>

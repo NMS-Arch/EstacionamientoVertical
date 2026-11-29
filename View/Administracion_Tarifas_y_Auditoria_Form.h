@@ -8,8 +8,7 @@ namespace View {
 	using namespace System::Windows::Forms;
 	using namespace System::Data;
 	using namespace System::Drawing;
-
-
+	using namespace System::Threading;
 	using namespace controllerPrincipal;
 	using namespace modelPrincipal;
 	using namespace System::Collections::Generic;
@@ -19,6 +18,11 @@ namespace View {
 	/// </summary>
 	public ref class Administracion_Tarifas_y_Auditoria_Form : public System::Windows::Forms::Form
 	{
+	public:
+		Thread^ hiloActualizarGrid1;
+		delegate void delegadoGrid1();
+		Thread^ hiloActualizarGrid2;
+		delegate void delegadoGrid2();
 	private:
 		Form^ MenuAdminForm;
 
@@ -54,7 +58,41 @@ namespace View {
 			administrador_informacion = admin_entrada;
 
 			controladorFinanzas = entrada_ControladorFinanzas;
-			//
+			
+			/*hiloActualizarGrid1 = gcnew Thread(gcnew ThreadStart(this, &Administracion_Tarifas_y_Auditoria_Form::ActualizarGrid1));
+			hiloActualizarGrid1->Start();*/
+			hiloActualizarGrid2 = gcnew Thread(gcnew ThreadStart(this, &Administracion_Tarifas_y_Auditoria_Form::ActualizarGrid2));
+			hiloActualizarGrid2->Start();
+		}
+
+		/*void ActualizarGrid1() {
+			while (true) {
+				try {
+					if (!this->IsDisposed && !this->Disposing && this->IsHandleCreated) {
+						Thread::Sleep(3000);
+						delegadoGrid1^ grid = gcnew delegadoGrid1(this, &Administracion_Tarifas_y_Auditoria_Form::actualizar);
+						this->Invoke(grid);
+					}
+				}
+				catch (Exception^ e) {
+					Console::WriteLine("Error en el hilo de actualización del grid: " + e->Message);
+				}
+			}
+		}*/
+
+		void ActualizarGrid2() {
+			while (true) {
+				try {
+					if (!this->IsDisposed && !this->Disposing && this->IsHandleCreated) {
+						Thread::Sleep(3000);
+						delegadoGrid2^ grid = gcnew delegadoGrid2(this, &Administracion_Tarifas_y_Auditoria_Form::Actualizar_Celdas_Tarifas);
+						this->Invoke(grid);
+					}
+				}
+				catch (Exception^ e) {
+					Console::WriteLine("Error en el hilo de actualización del grid: " + e->Message);
+				}
+			}
 		}
 
 	protected:
@@ -73,25 +111,12 @@ namespace View {
 	private: System::Windows::Forms::Label^ label2;
 	private: System::Windows::Forms::NumericUpDown^ numeric_CostoHora_Actual;
 	private: System::Windows::Forms::NumericUpDown^ numeric_CostoPesoAdicional_Actual;
-
-
-
 	private: System::Windows::Forms::Label^ label3;
 	private: System::Windows::Forms::Label^ label4;
 	private: System::Windows::Forms::Label^ label5;
 	private: System::Windows::Forms::Label^ label6;
 	private: System::Windows::Forms::NumericUpDown^ numeric_CostoHora_Modificar;
 	private: System::Windows::Forms::NumericUpDown^ numeric_CostoPesoAdicional_Modificar;
-
-
-
-
-
-
-
-
-
-
 	private: System::Windows::Forms::Button^ btn_Actualizar;
 	private: System::Windows::Forms::DataGridView^ dataGridView1;
 	private: System::Windows::Forms::Label^ label11;
@@ -101,13 +126,7 @@ namespace View {
 	private: System::Windows::Forms::DataGridViewTextBoxColumn^ Column4;
 	private: System::Windows::Forms::Label^ label12;
 	private: System::Windows::Forms::DataGridView^ dataGridView2;
-
-
-
 	private: System::Windows::Forms::Button^ btn_Regresar_Menu_Administracion;
-
-
-
 
 	private:
 		/// <summary>
@@ -522,16 +541,9 @@ namespace View {
 			Actualizar_Celdas_Tarifas();
 		}
 
-
-
-
-
-
 		private: System::Void btn_Actualizar_Click(System::Object^ sender, System::EventArgs^ e) {
 
 			Tarifa^ tarifa = gcnew Tarifa();
-
-
 
 			try {
 				tarifa->PrecioBase = Convert::ToDouble(numeric_CostoHora_Modificar->Value);

@@ -65,9 +65,11 @@ namespace View {
 		void ActualizarPbox() {
 			while (true) {
 				try {
-					Thread::Sleep(3000);
-					delegadoPbox^ Pbox = gcnew delegadoPbox(this, &Operador_Registrar_Falla_Form::actualizar);
-					this->Invoke(Pbox);
+					if (!this->IsDisposed && !this->Disposing && this->IsHandleCreated) {
+						Thread::Sleep(3000);
+						delegadoPbox^ Pbox = gcnew delegadoPbox(this, &Operador_Registrar_Falla_Form::actualizar);
+						this->Invoke(Pbox);
+					}
 				}
 				catch (Exception^ e) {
 					// Manejar la excepción aquí
@@ -723,14 +725,9 @@ namespace View {
 		}
 
 		private: System::Void btn_Restablecer_Elecciones_Click(System::Object^ sender, System::EventArgs^ e) {
-
-
 			deshacerInhabilitacion_Espacio();
-
 			deshacerInhabilitacion_Motor();
 			mostrar_botones();
-
-
 		}
 
 	};

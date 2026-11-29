@@ -11,8 +11,7 @@ namespace View {
 	using namespace System::Windows::Forms;
 	using namespace System::Data;
 	using namespace System::Drawing;
-
-
+	using namespace System::Threading;
 	using namespace controllerPrincipal;
 	using namespace modelPrincipal;
 	using namespace System::Collections::Generic;
@@ -22,6 +21,9 @@ namespace View {
 	/// </summary>
 	public ref class Administrador_Interfaz_Principal_Form : public System::Windows::Forms::Form
 	{
+	public:
+		Thread^ hiloActualizarGrid;
+		delegate void delegadoGrid();
 	private:
 		//Padre
 		Form^ loginForm;
@@ -65,7 +67,24 @@ namespace View {
 
 
 			controladorEspacios = gcnew ControlEspacios();
-			//
+			
+			hiloActualizarGrid = gcnew Thread(gcnew ThreadStart(this, &Administrador_Interfaz_Principal_Form::ActualizarGrid));
+			hiloActualizarGrid->Start();
+		}
+
+		void ActualizarGrid() {
+			while (true) {
+				try {
+					if (!this->IsDisposed && !this->Disposing && this->IsHandleCreated) {
+						Thread::Sleep(3000);
+						delegadoGrid^ grid = gcnew delegadoGrid(this, &Administrador_Interfaz_Principal_Form::actualizar);
+						this->Invoke(grid);
+					}
+				}
+				catch (Exception^ e) {
+					Console::WriteLine("Error en el hilo de actualización del grid: " + e->Message);
+				}
+			}
 		}
 
 	protected:

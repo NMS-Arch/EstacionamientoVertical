@@ -215,6 +215,9 @@
     <EmbeddedResource Include="LoginForm.resx">
       <DependentUpon>LoginForm.h</DependentUpon>
     </EmbeddedResource>
+    <EmbeddedResource Include="Mantenimiento_Estadisticas_Fallas_Form.resx">
+      <DependentUpon>Mantenimiento_Estadisticas_Fallas_Form.h</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="Mantenimiento_Menu_Form.resx">
       <DependentUpon>Mantenimiento_Menu_Form.h</DependentUpon>
     </EmbeddedResource>
