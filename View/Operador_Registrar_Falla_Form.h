@@ -9,7 +9,7 @@ namespace View {
 	using namespace System::Data;
 	using namespace System::Drawing;
 	using namespace System::Collections::Generic;
-
+	using namespace System::Threading;
 	using namespace controllerPrincipal;
 	using namespace modelPrincipal;
 	using namespace System::Collections::Generic;
@@ -19,6 +19,9 @@ namespace View {
 	/// </summary>
 	public ref class Operador_Registrar_Falla_Form : public System::Windows::Forms::Form
 	{
+	public:
+		Thread^ hiloActualizarPbox;
+		delegate void delegadoPbox();
 	private:
 
 		Form^ FormularioForm;
@@ -54,6 +57,23 @@ namespace View {
 			seInhabilitoMotor=false;
 
 			numID_Espacio = nullptr;
+
+			hiloActualizarPbox = gcnew Thread(gcnew ThreadStart(this, &Operador_Registrar_Falla_Form::ActualizarPbox));
+			hiloActualizarPbox->Start();
+		}
+
+		void ActualizarPbox() {
+			while (true) {
+				try {
+					Thread::Sleep(3000);
+					delegadoPbox^ Pbox = gcnew delegadoPbox(this, &Operador_Registrar_Falla_Form::actualizar);
+					this->Invoke(Pbox);
+				}
+				catch (Exception^ e) {
+					// Manejar la excepción aquí
+					Console::WriteLine("Excepción capturada en ActualizarPbox: " + e->Message);
+				}
+			}
 		}
 
 	protected:
@@ -520,6 +540,11 @@ namespace View {
 
 		}
 		#pragma endregion
+
+		private: void actualizar() {
+			pictureBox1->Invalidate();
+		}
+
 		private: System::Void btn_Regresar_Sin_Cambios_Click(System::Object^ sender, System::EventArgs^ e) {
 
 			deshacerInhabilitacion_Espacio();
@@ -543,34 +568,75 @@ namespace View {
 		}
 		private: System::Void pictureBox1_Paint(System::Object^ sender, System::Windows::Forms::PaintEventArgs^ e) {
 			Graphics^ g = e->Graphics;
-
 			int ancho = pictureBox1->Width;
 			int alto = pictureBox1->Height;
 
-			// bordes
-
+			// Bordes y centro
 			g->DrawRectangle(Pens::Black, 0, 0, ancho - 1, alto - 1);
 			g->FillRectangle(Brushes::White, 1, 1, ancho - 2, alto - 2);
 
 			array<PointF>^ points = gcnew array<PointF>(100);
-
 			for (int i = 0; i < 100; i++) {
-				float x = ancho / 2 + (ancho * 2/5 - 10) * Math::Cos(i * 2 * Math::PI / 100);
-				float y = alto / 2 + (alto * 2/5 ) * Math::Sin(i * 2 * Math::PI / 100);
+				float x = ancho / 2 + (ancho * 2 / 5 - 10) * Math::Cos(i * 2 * Math::PI / 100);
+				float y = alto / 2 + (alto * 2 / 5) * Math::Sin(i * 2 * Math::PI / 100);
 				points[i] = PointF(x, y);
 			}
-
 			g->DrawLines(Pens::Black, points);
 
-			for (int i = 0; i < 8; i++) {
-				float x = ancho / 2 + (ancho * 2 / 5 - 10) * Math::Cos(i * 2 * Math::PI / 8);
-				float y = alto / 2 + (alto * 2 / 5) * Math::Sin(i * 2 * Math::PI / 8);
+			// Consiguiendo datos con TUS metodos
+			List<Espacio^>^ lista_espacios = controladorEspacios->ObtenerTodosEspacios();
 
-				g->FillRectangle(Brushes::Green, int(x -10), int(y - 10), 20, 20);
+			List<Falla^>^ lista_fallas = controladorFallas->obtener_todos_Falla();
 
-				g->DrawString((i + 1).ToString(), DefaultFont, Brushes::Black, x - 5, y - 5);
+			List<int>^ idFalla = gcnew List<int>();
+
+			if (lista_fallas != nullptr) {
+				for each (Espacio ^ esp in lista_espacios) {
+					for each (Falla ^ falla in lista_fallas) {
+						if (falla->espacioAfectado == esp->id && !falla->estado->Equals("Solucionado")) {
+							idFalla->Add(esp->id);
+						}
+					}
+				}
 			}
 
+			if (lista_espacios != nullptr) {
+				float x, y;
+
+				// El truco de tu compa ero: Dibujar en 4 bloques separados para asegurar la prioridad sin solapamiento 
+
+				// 1. Todos verdes (Base)
+				for each (Espacio ^ esp in lista_espacios) {
+					if (esp->id > 8) continue;
+					x = ancho / 2 + (ancho * 2 / 5 - 10) * Math::Cos((esp->id - 1) * 2 * Math::PI / 8);
+					y = alto / 2 + (alto * 2 / 5) * Math::Sin((esp->id - 1) * 2 * Math::PI / 8);
+					g->FillRectangle(Brushes::Green, int(x - 10), int(y - 10), 20, 20);
+				}
+
+				// 2. Fallas en Naranja
+				for each (Espacio ^ esp in lista_espacios) {
+					x = ancho / 2 + (ancho * 2 / 5 - 10) * Math::Cos((esp->id - 1) * 2 * Math::PI / 8);
+					y = alto / 2 + (alto * 2 / 5) * Math::Sin((esp->id - 1) * 2 * Math::PI / 8);
+					if (idFalla->Contains(esp->id)) g->FillRectangle(Brushes::Orange, int(x - 10), int(y - 10), 20, 20);
+				}
+
+				// 3. Mantenimiento (Amarillo) y No Operativo (Rojo)
+				for each (Espacio ^ esp in lista_espacios) {
+					if (esp->id > 8) continue;
+					x = ancho / 2 + (ancho * 2 / 5 - 10) * Math::Cos((esp->id - 1) * 2 * Math::PI / 8);
+					y = alto / 2 + (alto * 2 / 5) * Math::Sin((esp->id - 1) * 2 * Math::PI / 8);
+					if ((int)esp->estado == 3) g->FillRectangle(Brushes::Yellow, int(x - 10), int(y - 10), 20, 20);
+					if ((int)esp->estado == 2) g->FillRectangle(Brushes::Red, int(x - 10), int(y - 10), 20, 20);
+				}
+
+				// 4. Numeros (Siempre al frente)
+				for each (Espacio ^ esp in lista_espacios) {
+					if (esp->id > 8) continue;
+					x = ancho / 2 + (ancho * 2 / 5 - 10) * Math::Cos((esp->id - 1) * 2 * Math::PI / 8);
+					y = alto / 2 + (alto * 2 / 5) * Math::Sin((esp->id - 1) * 2 * Math::PI / 8);
+					g->DrawString((esp->id).ToString(), DefaultFont, Brushes::Black, x - 5, y - 5);
+				}
+			}
 		}
 
 		private: System::Void btn_Inhabilitar_Espacio_Click(System::Object^ sender, System::EventArgs^ e) {
@@ -579,10 +645,7 @@ namespace View {
 
 				seInhabilitoEspacio = true;
 
-				
-
 				numID_Espacio = cb_ID_Espacio->Items[cb_ID_Espacio->SelectedIndex]->ToString();
-				
 
 				int estadoEspacio = controladorEspacios->obtenerEstadoEspacio(Convert::ToInt32(numID_Espacio));
 
@@ -603,12 +666,9 @@ namespace View {
 					MessageBox::Show("Este espacio no se puede seleccionar debido a que ya esta inoperativo o en mantenimiento");
 				}
 
-				
-
 			}
 
 		}
-
 
 		private: System::Void btn_Detener_Motor_Click(System::Object^ sender, System::EventArgs^ e) {
 
@@ -662,7 +722,6 @@ namespace View {
 
 		}
 
-
 		private: System::Void btn_Restablecer_Elecciones_Click(System::Object^ sender, System::EventArgs^ e) {
 
 
@@ -673,11 +732,6 @@ namespace View {
 
 
 		}
-
-
-
-
-
 
 	};
 }

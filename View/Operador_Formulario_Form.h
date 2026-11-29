@@ -12,7 +12,7 @@ namespace View {
 	using namespace System::Windows::Forms;
 	using namespace System::Data;
 	using namespace System::Drawing;
-
+	using namespace System::Threading;
 	using namespace controllerPrincipal;
 	using namespace modelPrincipal;
 	using namespace System::Collections::Generic;
@@ -22,7 +22,9 @@ namespace View {
 	/// </summary>
 	public ref class Operador_Formulario_Form : public System::Windows::Forms::Form
 	{
-
+	public:
+		Thread^ hiloActualizarGrid;
+		delegate void delegadoGrid();
 	private:
 		//Padre
 		Form^ loginForm;
@@ -44,15 +46,6 @@ namespace View {
 		bool SeLogroBajarPlataforma;
 
 
-
-
-
-
-
-
-
-
-
 	private: System::Windows::Forms::Label^ label9;
 	private: System::Windows::Forms::Label^ label10;
 	private: System::Windows::Forms::Label^ label11;
@@ -68,14 +61,7 @@ namespace View {
 	private: System::Windows::Forms::DataGridViewTextBoxColumn^ Colum_Hora_Entrada;
 	private: System::Windows::Forms::DataGridViewTextBoxColumn^ Colum_DNI;
 	private: System::Windows::Forms::DataGridViewTextBoxColumn^ Colum_Codigo_B;
-
-
-
 	private: System::Windows::Forms::Button^ btn_Actualizar_Precios;
-
-
-
-
 
 	public:
 		Operador_Formulario_Form(Form^ entrada_loginForm, Operador^ ope_entrada)
@@ -92,7 +78,6 @@ namespace View {
 			//TODO: Add the constructor code here
 			
 			this->IsMdiContainer = true;
-			
 
 			///////////////////////////////////////////////////////////////////////////////////////////////////////
 			//  Al convertir en MDI se volvio gris y la IA dijo que colocara esto, ni idea como funcina este bloque
@@ -122,13 +107,22 @@ namespace View {
 
 			SeLogroBajarPlataforma=false;
 
-
 			RegistrarFallaForm = gcnew Operador_Registrar_Falla_Form(this, controlador_GUI,controladorEspacios,operador_informacion);
 			BuscarVehiculoForm = gcnew Operador_Buscar_Auto_Form(this,controlador_GUI,controladorEspacios,operador_informacion);
 
-
 			RegistrarTicketForm = nullptr;
-			//
+			
+			hiloActualizarGrid = gcnew Thread(gcnew ThreadStart(this, &Operador_Formulario_Form::ActualizarGrid));
+			hiloActualizarGrid->Start();
+
+		}
+
+		void ActualizarGrid() {
+			while (true) {
+				Thread::Sleep(3000);
+				delegadoGrid^ grid = gcnew delegadoGrid(this, &Operador_Formulario_Form::actualizar);
+				this->Invoke(grid);
+			}
 		}
 
 	protected:
@@ -148,19 +142,12 @@ namespace View {
 	private: System::Windows::Forms::Label^ label3;
 	private: System::Windows::Forms::Button^ btn_Espacios_Disponibles;
 	private: System::Windows::Forms::Button^ btn_Pesar_Vehiculo;
-
 	private: System::Windows::Forms::NumericUpDown^ numeric_Peso_Vehiculo;
 	private: System::Windows::Forms::NumericUpDown^ numeric_Espacios_Disponibles;
 	private: System::Windows::Forms::Button^ btn_Precio_Hora;
-
-
-
 	private: System::Windows::Forms::NumericUpDown^ numeric_Precio_Hora;
-
-
 	private: System::Windows::Forms::DataGridView^ dataGridView1;
 	private: System::Windows::Forms::Button^ btn_Listar_Historial;
-
 	private: System::Windows::Forms::Label^ label1;
 	private: System::Windows::Forms::ComboBox^ cb_ID_Vehiculo_Dinamico;
 	private: System::Windows::Forms::Label^ label2;
@@ -170,34 +157,13 @@ namespace View {
 	private: System::Windows::Forms::Label^ label5;
 	private: System::Windows::Forms::Label^ label6;
 	private: System::Windows::Forms::NumericUpDown^ numeric_ID_forzado;
-
 	private: System::Windows::Forms::Button^ btn_Forzar_Bajada;
 	private: System::Windows::Forms::Button^ btn_Bajar_Espacio;
 	private: System::Windows::Forms::Button^ btn_Cerrar_Sesion;
-
-
-
-
-
-
-
-
 	private: System::Windows::Forms::Label^ label7;
 	private: System::Windows::Forms::NumericUpDown^ numeric_ID_Operario_Cuenta;
 	private: System::Windows::Forms::Label^ label8;
 	private: System::Windows::Forms::Button^ btn_Registrar_Falla;
-
-
-
-
-
-
-
-
-
-
-
-
 	private:
 		/// <summary>
 		/// Required designer variable.
@@ -862,10 +828,7 @@ namespace View {
 		private: System::Void btn_Listar_Historial_Click(System::Object^ sender, System::EventArgs^ e) {
 
 			actualizar();
-			 
-			 
-
-
+	
 		}
 		private: System::Void Operador_Formulario_Form_Load(System::Object^ sender, System::EventArgs^ e) {
 

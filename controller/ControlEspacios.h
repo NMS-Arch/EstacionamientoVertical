@@ -18,11 +18,8 @@ namespace controllerPrincipal {
 		static int No_Operativo = 2;
 		static int En_Mantenimiento = 3;
 
-
 		//static List<Espacio^>^ listaEspacios;
 
-		// Esta inializacion es algo agresiva, ya que introduce espacios por la fuerza
-		// recomiendo que borres o cambies en caso de aumentar o disminuir el numero de espacios
 		static void InicilizarEspaciosFisicos(int numeroEspacios);
 
 		static Espacio^ BuscarEspacio(int idBuscado);
